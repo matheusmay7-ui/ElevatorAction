@@ -1,0 +1,195 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+body {
+  background-color: #0d0d12;
+  color: #ffffff;
+  font-family: 'Courier New', Courier, monospace;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Barra superior de estado (HUD) */
+#hud {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: #161622;
+  border-bottom: 2px solid #00e5ff;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.hud-tag { color: #00e5ff; }
+.hud-red { color: #ff3b5c; }
+
+/* Contenedor del Canvas */
+#game-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #1c1c24;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* Pantallas superpuestas (Inicio, Game Over, Victoria) */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(13, 13, 18, 0.92);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  z-index: 10;
+}
+
+.hidden { display: none !important; }
+
+.overlay h1 {
+  font-size: 28px;
+  color: #00e5ff;
+  text-shadow: 2px 2px 0 #ff3b5c;
+  margin-bottom: 10px;
+  letter-spacing: 2px;
+}
+
+.overlay p {
+  font-size: 13px;
+  color: #cccccc;
+  line-height: 1.5;
+  margin-bottom: 20px;
+  max-width: 340px;
+}
+
+.final-score-box {
+  font-size: 18px !important;
+  color: #00e5ff !important;
+  margin-bottom: 18px !important;
+}
+
+.btn-primary {
+  background: #ff3b5c;
+  color: #fff;
+  border: none;
+  padding: 14px 28px;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #9e1930;
+  margin-bottom: 14px;
+  width: 80%;
+  max-width: 260px;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #9e1930;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: #00e5ff;
+  border: 1px solid #00e5ff;
+  padding: 10px 20px;
+  font-family: inherit;
+  font-size: 13px;
+  border-radius: 6px;
+  text-decoration: none;
+  width: 80%;
+  max-width: 260px;
+  display: inline-block;
+  cursor: pointer;
+}
+
+/* Controles táctiles estilo Gamepad Retro */
+#controls {
+  width: 100%;
+  max-width: 480px;
+  height: 145px;
+  background: #12121a;
+  border-top: 2px solid #2b2b3d;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(3, 40px);
+  gap: 4px;
+}
+
+.ctrl-btn {
+  background: #262636;
+  border: 2px solid #3f3f5a;
+  border-radius: 8px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+}
+
+.ctrl-btn:active, .ctrl-btn.active {
+  background: #00e5ff;
+  color: #0d0d12;
+  border-color: #ffffff;
+}
+
+.action-btns {
+  display: flex;
+  gap: 14px;
+}
+
+.btn-round {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  font-size: 13px;
+  flex-direction: column;
+}
+
+.btn-fire {
+  background: #8f1d32;
+  border-color: #ff3b5c;
+}
+
+.btn-fire:active, .btn-fire.active {
+  background: #ff3b5c;
+  color: #fff;
+}

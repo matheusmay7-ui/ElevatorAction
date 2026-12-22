@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DEV ACTION // Portafolio Interactivo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- HUD Superior -->
+  <div id="hud">
+    <div>PTS: <span id="score" class="hud-tag">0</span></div>
+    <div>ARCHIVOS: <span id="files" class="hud-red">0/4</span></div>
+    <div>VIDAS: <span id="lives" class="hud-tag">3</span></div>
+  </div>
+
+  <!-- Área de Juego -->
+  <div id="game-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Pantalla de Inicio -->
+    <div id="start-screen" class="overlay">
+      <h1>DEV ACTION</h1>
+      <p>
+        ¡Bienvenido! Baja por el edificio, entra en las <strong>4 PUERTAS ROJAS</strong> (usa <strong>▲</strong> frente a ellas) para desplegar mi stack y escapa por el sótano.
+      </p>
+      <button id="btn-start" class="btn-primary">▶ JUGAR AHORA</button>
+      <a id="portfolio-link-start" href="https://github.com" target="_blank" class="btn-secondary">
+        Saltar e ir a mi Portafolio →
+      </a>
+    </div>
+
+    <!-- Pantalla Final (Victoria / Game Over) -->
+    <div id="end-screen" class="overlay hidden">
+      <h1 id="end-title">MISIÓN CUMPLIDA</h1>
+      <p id="end-desc">Has asegurado todos los repositorios con éxito.</p>
+      <p class="final-score-box">
+        PUNTAJE FINAL: <strong id="final-score">0</strong>
+      </p>
+      <a id="portfolio-link-end" href="https://github.com" target="_blank" class="btn-primary">
+        VER MI PORTAFOLIO WEB
+      </a>
+      <button id="btn-restart" class="btn-secondary">↻ VOLVER A JUGAR</button>
+    </div>
+  </div>
+
+  <!-- Controles Táctiles (Móvil / Instagram) -->
+  <div id="controls">
+    <div class="dpad">
+      <div></div>
+      <div class="ctrl-btn" data-key="ArrowUp">▲</div>
+      <div></div>
+      <div class="ctrl-btn" data-key="ArrowLeft">◀</div>
+      <div></div>
+      <div class="ctrl-btn" data-key="ArrowRight">▶</div>
+      <div></div>
+      <div class="ctrl-btn" data-key="ArrowDown">▼</div>
+      <div></div>
+    </div>
+
+    <div class="action-btns">
+      <div class="ctrl-btn btn-round" data-key="KeyZ">SALTAR</div>
+      <div class="ctrl-btn btn-round btn-fire" data-key="Space">DISPARO</div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
