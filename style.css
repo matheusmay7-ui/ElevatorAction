@@ -114,21 +114,6 @@ canvas {
   box-shadow: 0 1px 0 #9e1930;
 }
 
-.btn-secondary {
-  background: transparent;
-  color: #00e5ff;
-  border: 1px solid #00e5ff;
-  padding: 10px 20px;
-  font-family: inherit;
-  font-size: 13px;
-  border-radius: 6px;
-  text-decoration: none;
-  width: 80%;
-  max-width: 260px;
-  display: inline-block;
-  cursor: pointer;
-}
-
 #controls {
   width: 100%;
   max-width: 480px;
