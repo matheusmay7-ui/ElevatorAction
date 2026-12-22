@@ -54,6 +54,9 @@ const FLOOR_HEIGHT = 110;
 const SHAFT_X = 152;
 const SHAFT_W = 56;
 
+const STAND_HEIGHT = 34;
+const CROUCH_HEIGHT = 18;
+
 let gameState = "START";
 let score = 0;
 let lives = 3;
@@ -79,9 +82,18 @@ function resetGame() {
   floatingTexts = [];
 
   player = {
-    x: 70, y: FLOOR_HEIGHT - 34, w: 18, h: 34,
-    vx: 0, vy: 0, dir: 1, onGround: true,
-    inElevator: false, shootCooldown: 0, invulnerable: 0
+    x: 70,
+    y: FLOOR_HEIGHT - STAND_HEIGHT,
+    w: 18,
+    h: STAND_HEIGHT,
+    vx: 0,
+    vy: 0,
+    dir: 1,
+    onGround: true,
+    inElevator: false,
+    isCrouching: false,
+    shootCooldown: 0,
+    invulnerable: 0
   };
 
   elevator = { x: SHAFT_X, y: FLOOR_HEIGHT - 8, w: SHAFT_W, h: 8, speed: 2.2 };
@@ -145,43 +157,58 @@ document.querySelectorAll(".ctrl-btn").forEach(btn => {
 function update() {
   if (gameState !== "PLAYING") return;
 
-  player.vx = 0;
-  if (keys["ArrowLeft"] || keys["KeyA"]) { player.vx = -2.6; player.dir = -1; }
-  if (keys["ArrowRight"] || keys["KeyD"]) { player.vx = 2.6; player.dir = 1; }
+  const downPressed = Boolean(keys["ArrowDown"] || keys["KeyS"]);
+  const upPressed = Boolean(keys["ArrowUp"] || keys["KeyW"]);
 
   const onElevatorX = player.x + player.w > elevator.x && player.x < elevator.x + elevator.w;
   const onElevatorY = Math.abs((player.y + player.h) - elevator.y) <= 6;
   player.inElevator = onElevatorX && onElevatorY && player.vy >= 0;
 
+  const shouldCrouch = downPressed && player.onGround && !player.inElevator;
+  if (shouldCrouch && !player.isCrouching) {
+    player.isCrouching = true;
+    player.y += (STAND_HEIGHT - CROUCH_HEIGHT);
+    player.h = CROUCH_HEIGHT;
+  } else if (!shouldCrouch && player.isCrouching) {
+    player.isCrouching = false;
+    player.y -= (STAND_HEIGHT - CROUCH_HEIGHT);
+    player.h = STAND_HEIGHT;
+  }
+
+  player.vx = 0;
+  const moveSpeed = player.isCrouching ? 1.1 : 2.6;
+  if (keys["ArrowLeft"] || keys["KeyA"]) { player.vx = -moveSpeed; player.dir = -1; }
+  if (keys["ArrowRight"] || keys["KeyD"]) { player.vx = moveSpeed; player.dir = 1; }
+
   if (player.inElevator) {
     player.y = elevator.y - player.h;
     player.vy = 0;
     player.onGround = true;
-    if (keys["ArrowUp"] || keys["KeyW"]) {
+    if (upPressed) {
       elevator.y = Math.max(FLOOR_HEIGHT - 8, elevator.y - elevator.speed);
       player.y = elevator.y - player.h;
     }
-    if (keys["ArrowDown"] || keys["KeyS"]) {
+    if (downPressed) {
       elevator.y = Math.min(FLOOR_COUNT * FLOOR_HEIGHT - 8, elevator.y + elevator.speed);
       player.y = elevator.y - player.h;
     }
   } else {
-    if ((keys["ArrowUp"] || keys["KeyW"]) && onElevatorX && elevator.y > player.y + player.h) {
+    if (upPressed && onElevatorX && elevator.y > player.y + player.h) {
       elevator.y -= elevator.speed;
     }
-    if ((keys["ArrowDown"] || keys["KeyS"]) && onElevatorX && elevator.y < player.y + player.h) {
+    if (downPressed && onElevatorX && elevator.y < player.y + player.h) {
       elevator.y += elevator.speed;
     }
   }
 
-  if ((keys["KeyZ"] || keys["KeyW"]) && player.onGround && !isNearRedDoor()) {
+  if ((keys["KeyZ"] || keys["KeyW"]) && player.onGround && !player.isCrouching && !isNearRedDoor()) {
     player.vy = -6.2;
     player.onGround = false;
     player.inElevator = false;
     AudioSys.jump();
   }
 
-  if (keys["ArrowUp"] || keys["KeyW"]) {
+  if (upPressed && !player.isCrouching) {
     doors.forEach(d => {
       if (d.isRed && !d.opened && Math.abs((player.x + player.w / 2) - (d.x + d.w / 2)) < 16 && Math.abs((player.y + player.h) - (d.y + d.h)) < 10) {
         d.opened = true;
@@ -198,9 +225,12 @@ function update() {
 
   if (player.shootCooldown > 0) player.shootCooldown--;
   if (keys["Space"] && player.shootCooldown === 0) {
+    const bulletOffsetY = player.isCrouching ? 7 : 13;
     bullets.push({
       x: player.dir === 1 ? player.x + player.w : player.x - 6,
-      y: player.y + 13, vx: player.dir * 6.5, fromPlayer: true
+      y: player.y + bulletOffsetY,
+      vx: player.dir * 6.5,
+      fromPlayer: true
     });
     player.shootCooldown = 18;
     AudioSys.shoot();
@@ -256,7 +286,7 @@ function update() {
     }
 
     en.shootTimer--;
-    if (en.shootTimer <= 0 && Math.abs(en.y - player.y) < 25) {
+    if (en.shootTimer <= 0 && Math.abs((en.y + en.h) - (player.y + player.h)) < 25) {
       en.dir = player.x > en.x ? 1 : -1;
       bullets.push({
         x: en.dir === 1 ? en.x + en.w : en.x - 6,
@@ -432,17 +462,30 @@ function draw() {
   });
 
   if (player.invulnerable % 10 < 5) {
-    ctx.fillStyle = "#5c3317";
-    ctx.fillRect(player.x + 4, player.y + 22, 10, 12);
-    ctx.fillStyle = "#b82535";
-    ctx.fillRect(player.x + 2, player.y + 10, 14, 13);
-    ctx.fillStyle = "#ffccaa";
-    ctx.fillRect(player.x + 4, player.y + 2, 10, 8);
-    ctx.fillStyle = "#8b4513";
-    ctx.fillRect(player.x + 3, player.y, 12, 4);
-    ctx.fillStyle = "#cccccc";
     const gunX = player.dir === 1 ? player.x + 14 : player.x - 4;
-    ctx.fillRect(gunX, player.y + 13, 8, 3);
+    if (player.isCrouching) {
+      ctx.fillStyle = "#5c3317";
+      ctx.fillRect(player.x + 2, player.y + 13, 14, 5);
+      ctx.fillStyle = "#b82535";
+      ctx.fillRect(player.x + 2, player.y + 6, 14, 8);
+      ctx.fillStyle = "#ffccaa";
+      ctx.fillRect(player.x + 4, player.y + 1, 10, 6);
+      ctx.fillStyle = "#8b4513";
+      ctx.fillRect(player.x + 3, player.y, 12, 3);
+      ctx.fillStyle = "#cccccc";
+      ctx.fillRect(gunX, player.y + 7, 8, 3);
+    } else {
+      ctx.fillStyle = "#5c3317";
+      ctx.fillRect(player.x + 4, player.y + 22, 10, 12);
+      ctx.fillStyle = "#b82535";
+      ctx.fillRect(player.x + 2, player.y + 10, 14, 13);
+      ctx.fillStyle = "#ffccaa";
+      ctx.fillRect(player.x + 4, player.y + 2, 10, 8);
+      ctx.fillStyle = "#8b4513";
+      ctx.fillRect(player.x + 3, player.y, 12, 4);
+      ctx.fillStyle = "#cccccc";
+      ctx.fillRect(gunX, player.y + 13, 8, 3);
+    }
   }
 
   ctx.fillStyle = "#ffea00";
