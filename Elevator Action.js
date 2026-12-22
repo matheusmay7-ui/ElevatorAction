@@ -1,5 +1,4 @@
-const DEV_CONFIG = {
-  portfolioUrl: "https://github.com",
+const GAME_CONFIG = {
   techMessages: [
     "+250 PTS: API REST ASEGURADA",
     "+250 PTS: FRONTEND OPTIMIZADO",
@@ -7,9 +6,6 @@ const DEV_CONFIG = {
     "+250 PTS: DESPLIEGUE CI/CD EXITOSO"
   ]
 };
-
-document.getElementById("portfolio-link-start").href = DEV_CONFIG.portfolioUrl;
-document.getElementById("portfolio-link-end").href = DEV_CONFIG.portfolioUrl;
 
 const AudioSys = {
   ctx: null,
@@ -213,7 +209,7 @@ function update() {
       if (d.isRed && !d.opened && Math.abs((player.x + player.w / 2) - (d.x + d.w / 2)) < 16 && Math.abs((player.y + player.h) - (d.y + d.h)) < 10) {
         d.opened = true;
         d.isRed = false;
-        const msg = DEV_CONFIG.techMessages[filesCollected % DEV_CONFIG.techMessages.length];
+        const msg = GAME_CONFIG.techMessages[filesCollected % GAME_CONFIG.techMessages.length];
         filesCollected++;
         score += 250;
         AudioSys.door();
@@ -391,11 +387,11 @@ function endGame(victory) {
   if (victory) {
     title.textContent = "¡DESPLIEGUE EXITOSO!";
     title.style.color = "#00e5ff";
-    desc.textContent = "Recogiste todo mi stack técnico y escapaste. ¡Conoce mis proyectos reales!";
+    desc.textContent = "Recogiste todos los archivos secretos y escapaste con éxito.";
   } else {
     title.textContent = "CONEXIÓN PERDIDA";
     title.style.color = "#ff3b5c";
-    desc.textContent = "Los bugs te atraparon esta vez, pero puedes revisar mi código fuente directamente.";
+    desc.textContent = "Los bugs te atraparon esta vez. ¡Inténtalo de nuevo!";
   }
   endScreen.classList.remove("hidden");
 }
