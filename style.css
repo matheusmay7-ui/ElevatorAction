@@ -114,6 +114,22 @@ canvas {
   box-shadow: 0 1px 0 #9e1930;
 }
 
+.visit-counter {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #00e5ff;
+  letter-spacing: 1px;
+  background: rgba(0, 229, 255, 0.1);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  padding: 6px 14px;
+  border-radius: 4px;
+}
+
+.visit-counter span {
+  color: #ffea00;
+  font-weight: bold;
+}
+
 #controls {
   width: 100%;
   max-width: 480px;
