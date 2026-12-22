@@ -1,34 +1,41 @@
 const GAME_CONFIG = {
-  techMessages: [
+  techMessages: new Array(
     "+250 PTS: API REST ASEGURADA",
     "+250 PTS: FRONTEND OPTIMIZADO",
     "+250 PTS: BASE DE DATOS SQL LISTA",
     "+250 PTS: DESPLIEGUE CI/CD EXITOSO"
-  ]
+  )
 };
 
 const AudioSys = {
   ctx: null,
   init() {
-    if (!this.ctx) {
-      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (this.ctx.state === "suspended") {
-      this.ctx.resume();
+    try {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === "suspended") {
+        this.ctx.resume();
+      }
+    } catch (e) {
+      this.ctx = null;
     }
   },
   play(freq, type, duration, vol = 0.1) {
     if (!this.ctx) return;
-    const osc = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-    gain.gain.setValueAtTime(vol, this.ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(this.ctx.destination);
-    osc.start();
-    osc.stop(this.ctx.currentTime + duration);
+    try {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    } catch (e) {}
   },
   shoot() { this.play(520, "square", 0.12); },
   jump() { this.play(260, "sine", 0.15); },
@@ -41,12 +48,14 @@ const AudioSys = {
 };
 
 const canvas = document.getElementById("gameCanvas");
-const ctx = canvas.getContext("2d");
+const ctx = canvas ? canvas.getContext("2d") : null;
 
 const WIDTH = 360;
 const HEIGHT = 520;
-canvas.width = WIDTH;
-canvas.height = HEIGHT;
+if (canvas) {
+  canvas.width = WIDTH;
+  canvas.height = HEIGHT;
+}
 
 const FLOOR_COUNT = 6;
 const FLOOR_HEIGHT = 110;
@@ -65,25 +74,25 @@ let cameraY = 0;
 
 let player = {};
 let elevator = {};
-let doors = [];
-let lamps = [];
-let enemies = [];
-let bullets = [];
-let floatingTexts = [];
+let doors = new Array();
+let lamps = new Array();
+let enemies = new Array();
+let bullets = new Array();
+let floatingTexts = new Array();
 const keys = {};
 
 function resetGame() {
   score = 0;
   lives = 3;
   filesCollected = 0;
-  bullets = [];
-  enemies = [];
-  floatingTexts = [];
+  bullets = new Array();
+  enemies = new Array();
+  floatingTexts = new Array();
   cameraY = 0;
 
   player = {
     x: 70,
-    y: FLOOR_HEIGHT - STAND_HEIGHT,
+    y: FLOOR_HEIGHT - 8 - STAND_HEIGHT,
     w: 18,
     h: STAND_HEIGHT,
     vx: 0,
@@ -98,23 +107,23 @@ function resetGame() {
 
   elevator = { x: SHAFT_X, y: FLOOR_HEIGHT - 8, w: SHAFT_W, h: 8, speed: 2.2 };
 
-  doors = [];
-  const redFloors = [1, 2, 3, 4];
+  doors = new Array();
+  const redFloors = new Array(1, 2, 3, 4);
   for (let f = 0; f < FLOOR_COUNT; f++) {
     const y = (f + 1) * FLOOR_HEIGHT - 44;
     doors.push({
-      x: 42, y, w: 26, h: 44, floor: f,
+      x: 42, y: y, w: 26, h: 44, floor: f,
       isRed: redFloors.includes(f) && f % 2 === 0,
       opened: false, spawnTimer: 90 + f * 30
     });
     doors.push({
-      x: 292, y, w: 26, h: 44, floor: f,
+      x: 292, y: y, w: 26, h: 44, floor: f,
       isRed: redFloors.includes(f) && f % 2 !== 0,
       opened: false, spawnTimer: 120 + f * 25
     });
   }
 
-  lamps = [];
+  lamps = new Array();
   for (let f = 0; f < FLOOR_COUNT; f++) {
     const ceilingY = f * FLOOR_HEIGHT + 8;
     lamps.push({ x: 95, y: ceilingY, w: 14, h: 8, falling: false, vy: 0, active: true });
@@ -125,9 +134,12 @@ function resetGame() {
 }
 
 function updateHUD() {
-  document.getElementById("score").textContent = score;
-  document.getElementById("files").textContent = `${filesCollected}/${TOTAL_FILES}`;
-  document.getElementById("lives").textContent = lives;
+  const scoreEl = document.getElementById("score");
+  const filesEl = document.getElementById("files");
+  const livesEl = document.getElementById("lives");
+  if (scoreEl) scoreEl.textContent = score;
+  if (filesEl) filesEl.textContent = `${filesCollected}/${TOTAL_FILES}`;
+  if (livesEl) livesEl.textContent = lives;
 }
 
 function addFloatingText(text, x, y, color = "#00e5ff") {
@@ -136,17 +148,28 @@ function addFloatingText(text, x, y, color = "#00e5ff") {
 
 window.addEventListener("keydown", e => {
   keys[e.code] = true;
-  if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+  const navKeys = new Array("ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space");
+  if (navKeys.includes(e.code)) {
     e.preventDefault();
   }
 });
 
-window.addEventListener("keyup", e => { keys[e.code] = false; });
+window.addEventListener("keyup", e => {
+  keys[e.code] = false;
+});
 
 document.querySelectorAll(".ctrl-btn").forEach(btn => {
   const code = btn.dataset.key;
-  const press = e => { e.preventDefault(); keys[code] = true; btn.classList.add("active"); };
-  const release = e => { e.preventDefault(); keys[code] = false; btn.classList.remove("active"); };
+  const press = e => {
+    e.preventDefault();
+    keys[code] = true;
+    btn.classList.add("active");
+  };
+  const release = e => {
+    e.preventDefault();
+    keys[code] = false;
+    btn.classList.remove("active");
+  };
   btn.addEventListener("touchstart", press, { passive: false });
   btn.addEventListener("touchend", release, { passive: false });
   btn.addEventListener("mousedown", press);
@@ -157,8 +180,8 @@ document.querySelectorAll(".ctrl-btn").forEach(btn => {
 function update() {
   if (gameState !== "PLAYING") return;
 
-  const downPressed = Boolean(keys["ArrowDown"] || keys["KeyS"]);
-  const upPressed = Boolean(keys["ArrowUp"] || keys["KeyW"]);
+  const downPressed = Boolean(keys.ArrowDown || keys.KeyS);
+  const upPressed = Boolean(keys.ArrowUp || keys.KeyW);
 
   const onElevatorX = player.x + player.w > elevator.x && player.x < elevator.x + elevator.w;
   const onElevatorY = Math.abs((player.y + player.h) - elevator.y) <= 6;
@@ -177,8 +200,8 @@ function update() {
 
   player.vx = 0;
   const moveSpeed = player.isCrouching ? 1.1 : 2.6;
-  if (keys["ArrowLeft"] || keys["KeyA"]) { player.vx = -moveSpeed; player.dir = -1; }
-  if (keys["ArrowRight"] || keys["KeyD"]) { player.vx = moveSpeed; player.dir = 1; }
+  if (keys.ArrowLeft || keys.KeyA) { player.vx = -moveSpeed; player.dir = -1; }
+  if (keys.ArrowRight || keys.KeyD) { player.vx = moveSpeed; player.dir = 1; }
 
   if (player.inElevator) {
     player.y = elevator.y - player.h;
@@ -201,7 +224,7 @@ function update() {
     }
   }
 
-  if ((keys["KeyZ"] || keys["KeyW"]) && player.onGround && !player.isCrouching && !isNearRedDoor()) {
+  if ((keys.KeyZ || keys.KeyW) && player.onGround && !player.isCrouching && !isNearRedDoor()) {
     player.vy = -6.2;
     player.onGround = false;
     player.inElevator = false;
@@ -210,10 +233,15 @@ function update() {
 
   if (upPressed && !player.isCrouching) {
     doors.forEach(d => {
-      if (d.isRed && !d.opened && Math.abs((player.x + player.w / 2) - (d.x + d.w / 2)) < 16 && Math.abs((player.y + player.h) - (d.y + d.h)) < 10) {
+      if (
+        d.isRed &&
+        !d.opened &&
+        Math.abs((player.x + player.w / 2) - (d.x + d.w / 2)) < 16 &&
+        Math.abs((player.y + player.h) - (d.y + d.h)) < 10
+      ) {
         d.opened = true;
         d.isRed = false;
-        const msg = GAME_CONFIG.techMessages[filesCollected % GAME_CONFIG.techMessages.length];
+        const msg = GAME_CONFIG.techMessages.at(filesCollected % GAME_CONFIG.techMessages.length);
         filesCollected++;
         score += 250;
         AudioSys.door();
@@ -224,7 +252,7 @@ function update() {
   }
 
   if (player.shootCooldown > 0) player.shootCooldown--;
-  if (keys["Space"] && player.shootCooldown === 0) {
+  if (keys.Space && player.shootCooldown === 0) {
     const bulletOffsetY = player.isCrouching ? 7 : 13;
     bullets.push({
       x: player.dir === 1 ? player.x + player.w : player.x - 6,
@@ -279,9 +307,12 @@ function update() {
 
   enemies.forEach(en => {
     en.x += en.dir * 1.1;
-    if (en.x <= 12 || en.x + en.w >= WIDTH - 12 ||
-       (en.dir === 1 && en.x + en.w >= SHAFT_X && en.x < SHAFT_X) ||
-       (en.dir === -1 && en.x <= SHAFT_X + SHAFT_W && en.x + en.w > SHAFT_X + SHAFT_W)) {
+    if (
+      en.x <= 12 ||
+      en.x + en.w >= WIDTH - 12 ||
+      (en.dir === 1 && en.x + en.w >= SHAFT_X && en.x < SHAFT_X) ||
+      (en.dir === -1 && en.x <= SHAFT_X + SHAFT_W && en.x + en.w > SHAFT_X + SHAFT_W)
+    ) {
       en.dir *= -1;
     }
 
@@ -299,14 +330,14 @@ function update() {
   });
 
   for (let bIdx = bullets.length - 1; bIdx >= 0; bIdx--) {
-    const b = bullets[bIdx];
+    const b = bullets.at(bIdx);
     b.x += b.vx;
     if (b.x < 0 || b.x > WIDTH) { bullets.splice(bIdx, 1); continue; }
 
     if (b.fromPlayer) {
       let hit = false;
       for (let eIdx = enemies.length - 1; eIdx >= 0; eIdx--) {
-        const en = enemies[eIdx];
+        const en = enemies.at(eIdx);
         if (rectIntersect({ x: b.x, y: b.y, w: 6, h: 3 }, en)) {
           enemies.splice(eIdx, 1);
           bullets.splice(bIdx, 1);
@@ -321,7 +352,7 @@ function update() {
       if (hit) continue;
 
       for (let i = 0; i < lamps.length; i++) {
-        const l = lamps[i];
+        const l = lamps.at(i);
         if (l.active && !l.falling && rectIntersect({ x: b.x, y: b.y, w: 6, h: 3 }, l)) {
           l.falling = true;
           bullets.splice(bIdx, 1);
@@ -340,7 +371,7 @@ function update() {
       l.vy += 0.4;
       l.y += l.vy;
       for (let eIdx = enemies.length - 1; eIdx >= 0; eIdx--) {
-        const en = enemies[eIdx];
+        const en = enemies.at(eIdx);
         if (rectIntersect(l, en)) {
           enemies.splice(eIdx, 1);
           score += 200;
@@ -354,7 +385,7 @@ function update() {
   });
 
   for (let idx = floatingTexts.length - 1; idx >= 0; idx--) {
-    const ft = floatingTexts[idx];
+    const ft = floatingTexts.at(idx);
     ft.y -= 0.5;
     ft.life--;
     if (ft.life <= 0) floatingTexts.splice(idx, 1);
@@ -365,7 +396,12 @@ function update() {
 }
 
 function isNearRedDoor() {
-  return doors.some(d => d.isRed && Math.abs((player.x + player.w / 2) - (d.x + d.w / 2)) < 16 && Math.abs((player.y + player.h) - (d.y + d.h)) < 10);
+  return doors.some(
+    d =>
+      d.isRed &&
+      Math.abs((player.x + player.w / 2) - (d.x + d.w / 2)) < 16 &&
+      Math.abs((player.y + player.h) - (d.y + d.h)) < 10
+  );
 }
 
 function damagePlayer() {
@@ -386,7 +422,8 @@ function endGame(victory) {
   const endScreen = document.getElementById("end-screen");
   const title = document.getElementById("end-title");
   const desc = document.getElementById("end-desc");
-  document.getElementById("final-score").textContent = score;
+  const finalScoreEl = document.getElementById("final-score");
+  if (finalScoreEl) finalScoreEl.textContent = score;
 
   if (victory) {
     title.textContent = "¡DESPLIEGUE EXITOSO!";
@@ -397,10 +434,11 @@ function endGame(victory) {
     title.style.color = "#ff3b5c";
     desc.textContent = "Los bugs te atraparon esta vez. ¡Inténtalo de nuevo!";
   }
-  endScreen.classList.remove("hidden");
+  if (endScreen) endScreen.classList.remove("hidden");
 }
 
 function draw() {
+  if (!ctx) return;
   ctx.fillStyle = "#2b2b36";
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
@@ -424,7 +462,11 @@ function draw() {
       ctx.fillStyle = filesCollected >= TOTAL_FILES ? "#00e5ff" : "#555";
       ctx.font = "bold 11px Courier New";
       ctx.textAlign = "center";
-      ctx.fillText(filesCollected >= TOTAL_FILES ? "▼ SALIDA ABIERTA ▼" : "RECOGE LAS 4 PUERTAS ROJAS", WIDTH / 2, y - 12);
+      ctx.fillText(
+        filesCollected >= TOTAL_FILES ? "▼ SALIDA ABIERTA ▼" : "RECOGE LAS 4 PUERTAS ROJAS",
+        WIDTH / 2,
+        y - 12
+      );
     }
   }
 
@@ -507,18 +549,21 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-document.getElementById("btn-start").addEventListener("click", () => {
+function handleStartGame(e) {
+  if (e) e.preventDefault();
   AudioSys.init();
-  document.getElementById("start-screen").classList.add("hidden");
+  const startScreen = document.getElementById("start-screen");
+  const endScreen = document.getElementById("end-screen");
+  if (startScreen) startScreen.classList.add("hidden");
+  if (endScreen) endScreen.classList.add("hidden");
   resetGame();
   gameState = "PLAYING";
-});
+}
 
-document.getElementById("btn-restart").addEventListener("click", () => {
-  document.getElementById("end-screen").classList.add("hidden");
-  resetGame();
-  gameState = "PLAYING";
-});
+const btnStart = document.getElementById("btn-start");
+const btnRestart = document.getElementById("btn-restart");
+if (btnStart) btnStart.addEventListener("click", handleStartGame);
+if (btnRestart) btnRestart.addEventListener("click", handleStartGame);
 
 resetGame();
 loop();
