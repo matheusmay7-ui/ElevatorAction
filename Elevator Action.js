@@ -13,6 +13,9 @@ const AudioSys = {
     if (!this.ctx) {
       this.ctx = new (window.AudioContext || window.webkitAudioContext)();
     }
+    if (this.ctx.state === "suspended") {
+      this.ctx.resume();
+    }
   },
   play(freq, type, duration, vol = 0.1) {
     if (!this.ctx) return;
@@ -76,6 +79,7 @@ function resetGame() {
   bullets = [];
   enemies = [];
   floatingTexts = [];
+  cameraY = 0;
 
   player = {
     x: 70,
