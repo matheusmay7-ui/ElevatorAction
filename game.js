@@ -560,6 +560,31 @@ function handleStartGame(e) {
   gameState = "PLAYING";
 }
 
+async function registerVisit() {
+  const countEl = document.getElementById("visitor-count");
+  if (!countEl) return;
+
+  const namespace = "matheusmay7-elevatoraction";
+  const key = "jugadores";
+  const alreadyCounted = sessionStorage.getItem("ea_visit_counted");
+  const action = alreadyCounted ? "get" : "hit";
+
+  try {
+    const response = await fetch(`https://abacus.jasoncameron.dev/${action}/${namespace}/${key}`);
+    if (!response.ok) throw new Error("Error en contador");
+    const data = await response.json();
+
+    if (typeof data.value === "number") {
+      countEl.textContent = data.value.toLocaleString("es-CO");
+      if (!alreadyCounted) {
+        sessionStorage.setItem("ea_visit_counted", "1");
+      }
+    }
+  } catch (error) {
+    countEl.textContent = "ONLINE";
+  }
+}
+
 const btnStart = document.getElementById("btn-start");
 const btnRestart = document.getElementById("btn-restart");
 if (btnStart) btnStart.addEventListener("click", handleStartGame);
@@ -567,3 +592,4 @@ if (btnRestart) btnRestart.addEventListener("click", handleStartGame);
 
 resetGame();
 loop();
+registerVisit();
