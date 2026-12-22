@@ -19,7 +19,6 @@ body {
   overflow: hidden;
 }
 
-/* Barra superior de estado (HUD) */
 #hud {
   width: 100%;
   max-width: 480px;
@@ -36,7 +35,6 @@ body {
 .hud-tag { color: #00e5ff; }
 .hud-red { color: #ff3b5c; }
 
-/* Contenedor del Canvas */
 #game-wrapper {
   position: relative;
   width: 100%;
@@ -56,7 +54,6 @@ canvas {
   image-rendering: pixelated;
 }
 
-/* Pantallas superpuestas (Inicio, Game Over, Victoria) */
 .overlay {
   position: absolute;
   inset: 0;
@@ -132,7 +129,6 @@ canvas {
   cursor: pointer;
 }
 
-/* Controles táctiles estilo Gamepad Retro */
 #controls {
   width: 100%;
   max-width: 480px;
