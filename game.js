@@ -565,7 +565,7 @@ async function registerVisit() {
   if (!countEl) return;
 
   const namespace = "matheusmay7-elevatoraction";
-  const key = "jugadores";
+  const key = "visitas";
   const alreadyCounted = sessionStorage.getItem("ea_visit_counted");
   const action = alreadyCounted ? "get" : "hit";
 
@@ -581,7 +581,7 @@ async function registerVisit() {
       }
     }
   } catch (error) {
-    countEl.textContent = "ONLINE";
+    countEl.textContent = "1+";
   }
 }
 
