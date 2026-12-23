@@ -25,15 +25,17 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 14px;
+  padding: 10px 10px;
   background: #161622;
   border-bottom: 2px solid #00e5ff;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: bold;
+  gap: 4px;
 }
 
 .hud-tag { color: #00e5ff; }
 .hud-red { color: #ff3b5c; }
+.hud-yellow { color: #ffea00; }
 
 #game-wrapper {
   position: relative;
@@ -112,22 +114,6 @@ canvas {
 .btn-primary:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 #9e1930;
-}
-
-.visit-counter {
-  margin-top: 6px;
-  font-size: 13px;
-  color: #00e5ff;
-  letter-spacing: 1px;
-  background: rgba(0, 229, 255, 0.1);
-  border: 1px solid rgba(0, 229, 255, 0.35);
-  padding: 6px 14px;
-  border-radius: 4px;
-}
-
-.visit-counter span {
-  color: #ffea00;
-  font-weight: bold;
 }
 
 #controls {
